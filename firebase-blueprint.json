@@ -1,0 +1,414 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile, role, AI daily quota, streak, and subscription state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "bio": { "type": "string" },
+        "role": { "type": "string", "enum": ["STUDENT", "INSTRUCTOR", "ADMIN", "SUPER_ADMIN"] },
+        "suspendedFlag": { "type": "boolean" },
+        "instructorStatus": { "type": "string", "enum": ["NONE", "PENDING", "VERIFIED", "REJECTED"] },
+        "instructorSpecialty": { "type": "string" },
+        "subscriptionPlan": { "type": "string", "enum": ["FREE", "BASIC", "ADVANCED", "PREMIUM"] },
+        "subscriptionBillingCycle": { "type": "string", "enum": ["MONTHLY", "YEARLY"] },
+        "subscriptionExpiresAt": { "type": "string", "format": "date-time" },
+        "lastAiAnalysisAt": { "type": "string", "format": "date-time" },
+        "dailyAiUsedCount": { "type": "integer" },
+        "dailyAiWindowStartMs": { "type": "integer" },
+        "streakDays": { "type": "integer" },
+        "lastPracticeDate": { "type": "string" },
+        "badges": { "type": "array" },
+        "notifyCourseExpiry": { "type": "boolean" },
+        "notifyLiveClasses": { "type": "boolean" },
+        "notifyAiReports": { "type": "boolean" },
+        "notifyAnnouncements": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "email", "role", "subscriptionPlan", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized platform administrator document.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["ADMIN", "SUPER_ADMIN"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "role", "createdAt", "updatedAt"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "Online art course listing in the marketplace.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "level": { "type": "string", "enum": ["BEGINNER", "INTERMEDIATE", "ADVANCED"] },
+        "instructorId": { "type": "string" },
+        "instructorName": { "type": "string" },
+        "accessType": { "type": "string", "enum": ["FREE", "PAID", "SUBSCRIPTION"] },
+        "includedInPlans": { "type": "array" },
+        "masterclassFlag": { "type": "boolean" },
+        "priceInr": { "type": "integer" },
+        "durationDays": { "type": "integer" },
+        "totalDurationLabel": { "type": "string" },
+        "thumbnailKey": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING_APPROVAL", "APPROVED", "REJECTED"] },
+        "featuredFlag": { "type": "boolean" },
+        "ratingAvg": { "type": "number" },
+        "reviewCount": { "type": "integer" },
+        "enrollmentCount": { "type": "integer" },
+        "lessonCount": { "type": "integer" },
+        "outcomes": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "level", "instructorId", "instructorName", "accessType", "priceInr", "durationDays", "status", "createdAt", "updatedAt"]
+    },
+    "Lesson": {
+      "title": "Lesson",
+      "description": "Video lesson inside a course.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "instructorId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "orderIndex": { "type": "integer" },
+        "durationSeconds": { "type": "integer" },
+        "videoUrl": { "type": "string" },
+        "previewFree": { "type": "boolean" },
+        "stepNotes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "instructorId", "title", "orderIndex", "durationSeconds", "createdAt", "updatedAt"]
+    },
+    "CourseReview": {
+      "title": "CourseReview",
+      "description": "Student review and rating on a course.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "rating": { "type": "integer" },
+        "comment": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "userId", "userName", "rating", "comment", "createdAt", "updatedAt"]
+    },
+    "CourseEnrollment": {
+      "title": "CourseEnrollment",
+      "description": "Time-based course access and permanent learning progress.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "courseId": { "type": "string" },
+        "courseTitle": { "type": "string" },
+        "accessType": { "type": "string", "enum": ["FREE", "PAID", "SUBSCRIPTION"] },
+        "durationDays": { "type": "integer" },
+        "purchasedAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "completedLessonIds": { "type": "array" },
+        "savedLessonIds": { "type": "array" },
+        "lastLessonId": { "type": "string" },
+        "lastPositionSeconds": { "type": "integer" },
+        "progressPercent": { "type": "integer" },
+        "certificateId": { "type": "string" },
+        "reminder7dSent": { "type": "boolean" },
+        "reminder3dSent": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "courseId", "courseTitle", "accessType", "durationDays", "createdAt", "updatedAt"]
+    },
+    "AiAnalysisRecord": {
+      "title": "AiAnalysisRecord",
+      "description": "Gemini AI Art Mentor drawing comparison report.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "promptNotes": { "type": "string" },
+        "overallScore": { "type": "integer" },
+        "accuracyPercent": { "type": "integer" },
+        "categoryScores": { "type": "object" },
+        "mistakesFound": { "type": "array" },
+        "goodThings": { "type": "array" },
+        "areasToImprove": { "type": "array" },
+        "stepByStepGuide": { "type": "array" },
+        "practiceSuggestions": { "type": "array" },
+        "recommendedLessons": { "type": "array" },
+        "encouragingSummary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "overallScore", "accuracyPercent", "encouragingSummary", "createdAt", "updatedAt"]
+    },
+    "GalleryArtwork": {
+      "title": "GalleryArtwork",
+      "description": "Personal student artwork entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "artistName": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["PRIVATE", "PUBLIC"] },
+        "stageLabel": { "type": "string" },
+        "imageUriString": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "artistName", "title", "category", "visibility", "createdAt", "updatedAt"]
+    },
+    "PracticeLog": {
+      "title": "PracticeLog",
+      "description": "Daily art practice attempt and AI feedback.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "challengeId": { "type": "string" },
+        "challengeTitle": { "type": "string" },
+        "level": { "type": "string" },
+        "notes": { "type": "string" },
+        "aiFeedbackSummary": { "type": "string" },
+        "score": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "challengeId", "challengeTitle", "level", "createdAt", "updatedAt"]
+    },
+    "Certificate": {
+      "title": "Certificate",
+      "description": "Earned course completion certificate.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "courseId": { "type": "string" },
+        "courseTitle": { "type": "string" },
+        "instructorName": { "type": "string" },
+        "completionDateLabel": { "type": "string" },
+        "verificationCode": { "type": "string" },
+        "platformName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "studentName", "courseId", "courseTitle", "instructorName", "verificationCode", "platformName", "createdAt", "updatedAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "In-app notification entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "readFlag": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "title", "message", "readFlag", "createdAt", "updatedAt"]
+    },
+    "LiveClass": {
+      "title": "LiveClass",
+      "description": "Scheduled, live, or recorded art class.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "instructorId": { "type": "string" },
+        "instructorName": { "type": "string" },
+        "scheduledAtMillis": { "type": "integer" },
+        "durationMinutes": { "type": "integer" },
+        "status": { "type": "string", "enum": ["UPCOMING", "LIVE", "COMPLETED"] },
+        "approvalStatus": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "recordingEnabled": { "type": "boolean" },
+        "recordingUrl": { "type": "string" },
+        "attendeeUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "instructorId", "instructorName", "scheduledAtMillis", "durationMinutes", "status", "approvalStatus", "createdAt", "updatedAt"]
+    },
+    "LiveChatMessage": {
+      "title": "LiveChatMessage",
+      "description": "Live class chat or Q&A message.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "roleLabel": { "type": "string" },
+        "message": { "type": "string" },
+        "questionFlag": { "type": "boolean" },
+        "moderatedHidden": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "userId", "userName", "message", "createdAt", "updatedAt"]
+    },
+    "PaymentTransaction": {
+      "title": "PaymentTransaction",
+      "description": "Purchase, subscription, invoice, and commission ledger record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "itemType": { "type": "string", "enum": ["COURSE", "SUBSCRIPTION"] },
+        "itemId": { "type": "string" },
+        "itemTitle": { "type": "string" },
+        "paymentMethod": { "type": "string", "enum": ["UPI", "CARD", "NET_BANKING", "WALLET", "FREE"] },
+        "amountInr": { "type": "integer" },
+        "platformCommissionInr": { "type": "integer" },
+        "instructorEarningInr": { "type": "integer" },
+        "instructorId": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING_GATEWAY", "VERIFIED", "FAILED", "REFUND_REQUESTED", "REFUNDED"] },
+        "invoiceNumber": { "type": "string" },
+        "gatewayRef": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "itemType", "itemId", "itemTitle", "paymentMethod", "amountInr", "status", "invoiceNumber", "createdAt", "updatedAt"]
+    },
+    "WithdrawalRequest": {
+      "title": "WithdrawalRequest",
+      "description": "Instructor payout withdrawal request.",
+      "type": "object",
+      "properties": {
+        "instructorId": { "type": "string" },
+        "instructorName": { "type": "string" },
+        "amountInr": { "type": "integer" },
+        "payoutDestination": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "PAID", "REJECTED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["instructorId", "instructorName", "amountInr", "payoutDestination", "status", "createdAt", "updatedAt"]
+    },
+    "SubscriptionPlan": {
+      "title": "SubscriptionPlan",
+      "description": "Admin-editable subscription tier definition.",
+      "type": "object",
+      "properties": {
+        "tier": { "type": "string", "enum": ["FREE", "BASIC", "ADVANCED", "PREMIUM"] },
+        "name": { "type": "string" },
+        "tagline": { "type": "string" },
+        "monthlyPriceInr": { "type": "integer" },
+        "yearlyPriceInr": { "type": "integer" },
+        "dailyAiLimit": { "type": "integer" },
+        "unlimitedAiFlag": { "type": "boolean" },
+        "benefits": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tier", "name", "monthlyPriceInr", "yearlyPriceInr", "dailyAiLimit", "unlimitedAiFlag", "benefits", "updatedAt"]
+    },
+    "PlatformConfig": {
+      "title": "PlatformConfig",
+      "description": "Global Admin-configurable platform settings.",
+      "type": "object",
+      "properties": {
+        "heroBannerTitle": { "type": "string" },
+        "heroBannerSubtitle": { "type": "string" },
+        "announcementBanner": { "type": "string" },
+        "commissionPercent": { "type": "integer" },
+        "freeDailyAiLimit": { "type": "integer" },
+        "paymentGatewayConfigured": { "type": "boolean" },
+        "paymentGatewayName": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["heroBannerTitle", "commissionPercent", "freeDailyAiLimit", "paymentGatewayConfigured", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles and account metadata"
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin registry for RBAC"
+    },
+    "/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/Course" },
+      "description": "Art courses marketplace catalog"
+    },
+    "/courses/{courseId}/lessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/Lesson" },
+      "description": "Course lessons"
+    },
+    "/courses/{courseId}/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/CourseReview" },
+      "description": "Course reviews"
+    },
+    "/users/{userId}/enrollments/{courseId}": {
+      "schema": { "$ref": "#/entities/CourseEnrollment" },
+      "description": "Time-based enrollments and permanent progress"
+    },
+    "/users/{userId}/ai_analyses/{analysisId}": {
+      "schema": { "$ref": "#/entities/AiAnalysisRecord" },
+      "description": "Saved Gemini AI drawing analyses"
+    },
+    "/users/{userId}/gallery/{artworkId}": {
+      "schema": { "$ref": "#/entities/GalleryArtwork" },
+      "description": "Personal student art gallery"
+    },
+    "/public_gallery/{artworkId}": {
+      "schema": { "$ref": "#/entities/GalleryArtwork" },
+      "description": "Publicly shared artworks"
+    },
+    "/users/{userId}/practice_logs/{logId}": {
+      "schema": { "$ref": "#/entities/PracticeLog" },
+      "description": "Daily art practice logs"
+    },
+    "/users/{userId}/certificates/{certificateId}": {
+      "schema": { "$ref": "#/entities/Certificate" },
+      "description": "Issued completion certificates"
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "User notifications"
+    },
+    "/live_classes/{classId}": {
+      "schema": { "$ref": "#/entities/LiveClass" },
+      "description": "Live and recorded art classes"
+    },
+    "/live_classes/{classId}/chat/{messageId}": {
+      "schema": { "$ref": "#/entities/LiveChatMessage" },
+      "description": "Live class chat and Q&A"
+    },
+    "/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/PaymentTransaction" },
+      "description": "Payment and commission transactions"
+    },
+    "/withdrawal_requests/{reqId}": {
+      "schema": { "$ref": "#/entities/WithdrawalRequest" },
+      "description": "Instructor withdrawal requests"
+    },
+    "/subscription_plans/{planId}": {
+      "schema": { "$ref": "#/entities/SubscriptionPlan" },
+      "description": "Admin-editable subscription tiers"
+    },
+    "/platform_config/{configId}": {
+      "schema": { "$ref": "#/entities/PlatformConfig" },
+      "description": "Platform global settings"
+    }
+  }
+}

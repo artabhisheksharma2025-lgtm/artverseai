@@ -1,0 +1,6 @@
+{
+  "name": "Artverse",
+  "description": "AI-powered Art Learning Platform featuring Gemini AI drawing analysis, course marketplace with time-based access, live classes, daily practice zone, personal gallery, instructor dashboard, subscriptions, and admin management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
